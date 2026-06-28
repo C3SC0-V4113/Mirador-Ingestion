@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum IngestionJobStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+}
+
+model IngestionJob {
+  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceUri String             @map("source_uri")
+  status    IngestionJobStatus @default(PENDING)
+  error     String?
+  attempts  Int                @default(0)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status])
+  @@map("ingestion_jobs")
+}
